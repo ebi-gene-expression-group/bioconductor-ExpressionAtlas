@@ -1,32 +1,42 @@
 ---
 title: "ExpressionAtlas package vignette"
-author: "Maria Keays, Pedro Madrigal, Anil Thanki"
-affiliation: "EMBL-EBI"
+author: "Maria Keays, Pedro Madrigal, Anil Thanki, Iris Yu, Renata Borisova"
 date: "`r Sys.Date()`"
 output:
+  word_document:
+    toc: true
+    toc_depth: '3'
+  pdf_document:
+    toc: true
+    toc_depth: '3'
   html_document:
     toc: true
     toc_depth: 3
     number_sections: true
+affiliation: "EMBL-EBI"
 bibliography: references.bib
-keywords: ["gene expression", "RNA-seq", "ExpressionAtlas", "Bioconductor"]
-vignette: >
-    %\VignetteEngine{knitr::rmarkdown}
-    %\VignetteIndexEntry{ExpressionAtlas}
-    %\VignetteEncoding{UTF-8}
+keywords:
+- gene expression
+- "RNA-seq"
+- ExpressionAtlas
+- Bioconductor
+vignette: "%\\VignetteEngine{knitr::rmarkdown} %\\VignetteIndexEntry{ExpressionAtlas}
+  %\\VignetteEncoding{UTF-8}\n"
 ---
 
-# Expression Atlas
+# Expression Atlas package
 
 ## Introduction
 
-The [EMBL-EBI](http://www.ebi.ac.uk) [Expression
+The [EMBL-EBI](http://www.ebi.ac.uk) [Expression Atlas](http://www.ebi.ac.uk/gxa) consists of hand-picked high quality datasets from [ArrayExpress](https://www.ebi.ac.uk/biostudies/arrayexpress) that have been manually curated and re-analyzed via the Expression Atlas analysis pipeline. Since October 2022, ArrayExpress is a collection of functional genomics data in [BioStudies](https://www.ebi.ac.uk/biostudies).
 
-Atlas](<http://www.ebi.ac.uk/gxa>) consists of hand-picked high quality datasets from [ArrayExpress](https://www.ebi.ac.uk/biostudies/arrayexpress) that have been manually curated and re-analyzed via the Expression Atlas analysis pipeline. Since October 2022, ArrayExpress is a collection of functional genomics data in [BioStudies] (<https://www.ebi.ac.uk/biostudies>). The Expression Atlas website allows users to search these datasets for genes and/or experimental conditions, to discover which genes are expressed in which tissues, cell types, developmental stages, and hundreds of other experimental conditions.
+The Expression Atlas website allows users to search these datasets for genes and/or experimental conditions, to discover which genes are expressed in which tissues, cell types, developmental stages, and hundreds of other experimental conditions.
 
 The *ExpressionAtlas* R package allows you to search for and download pre-packaged data from Expression Atlas inside an R session. Raw counts are provided for RNA-seq datasets, while normalized intensities are available for microarray experiments. Protocols describing how the data was generated are contained within the downloaded R objects, with more detailed information available on the [Expression Atlas website](http://www.ebi.ac.uk/gxa). Sample annotations are also included in the R object.
 
 ## Installation
+
+Install *ExpressionAtlas* package using Bioconductor:
 
 ```{r installation-of-package, eval=FALSE}
 if (!requireNamespace("BiocManager", quietly = TRUE))
@@ -35,29 +45,7 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 BiocManager::install("ExpressionAtlas")
 ```
 
-# Searching and downloading Expression Atlas data
-
-Atlas](<http://www.ebi.ac.uk/gxa>) and [Single Cell Expression Atlas](http://www.ebi.ac.uk/gxa/sc) resources consist of carefully selected high-quality datasets from [ArrayExpress](https://www.ebi.ac.uk/biostudies/arrayexpress) and other data sources that have been manually curated and re-analyzed via the Functional Genomics Team analysis pipelines [@George2023]. Since October 2022, ArrayExpress is a collection of functional genomics data in BioStudies (<https://www.ebi.ac.uk/biostudies>).
-
-The Expression Atlas website allows users to search these datasets for genes and/or experimental conditions, to discover which genes are expressed in which tissues, cell types, developmental stages, and hundreds of other experimental conditions.
-
-The *ExpressionAtlas* R package allows you to search and download pre-packaged data from Expression Atlas inside an R session. Raw counts are provided for RNA-seq datasets, while normalized intensities are available for microarray experiments. Protocols describing how the data was generated are contained within the downloaded R objects, with more detailed information available on the [Expression Atlas website](http://www.ebi.ac.uk/gxa). Sample annotations are also included in the R object.
-
-Single-cell datasets are downloaded in annData format, and loaded into a SingleCellExperiment object for access and customised visualisation.
-
-The first single cell import may download and configure a Python environment through zellkonverter, no manual installation is required.
-
-# Searching and downloading Expression Atlas data
-
-The package communicates with the EBI RESTful Web Services API and Expression Atlas API to enable efficient data searching and retrieval.
-
-## Searching
-
-You can search for experiments in Atlas using the `searchAtlasExperiments()` function. This function returns a *DataFrame* (see [S4Vectors](http://bioconductor.org/packages/release/bioc/html/S4Vectors.html)) containing the results of your search. The first argument to `searchAtlasExperiments()` should be a character vector of sample properties, e.g. biological sample attributes and/or experimental treatments. You may also optionally provide a species to limit your search to, as a second argument.
-
-```{r}
-suppressMessages( library( ExpressionAtlas ) )
-```
+Load the packages used in this vignette:
 
 ```{r load-packages}
 invisible(lapply(
@@ -65,6 +53,12 @@ invisible(lapply(
   function(pkg) suppressMessages(library(pkg, character.only = TRUE))
 ))
 ```
+
+# Searching Expression Atlas data
+
+The package communicates with the EBI RESTful Web Services API and Expression Atlas API to enable efficient data searching and retrieval.
+
+You can search for experiments in Atlas using the `searchAtlasExperiments()` function: For this tutorial, we will use saved results supplied with the package:
 
 ```{r search-salt-oryza-experiment,  eval=FALSE}
 atlas_res <- searchAtlasExperiments( query = "salt", secondaryFilter = "oryza" )
@@ -74,7 +68,7 @@ atlas_res <- searchAtlasExperiments( query = "salt", secondaryFilter = "oryza" )
 # Found 16 experiments matching your query.
 ```
 
-For this tutorial, we will use saved results supplied with package:
+This function returns a *DataFrame* (see [S4Vectors](http://bioconductor.org/packages/release/bioc/html/S4Vectors.html)) containing the results of your search. The first argument to `searchAtlasExperiments()` should be a character vector of sample properties, e.g. biological sample attributes and/or experimental treatments. You may also optionally provide a species to limit your search to, as a second argument.
 
 ```{r load-search-example, echo=FALSE}
 data( "atlasRes" )
@@ -90,7 +84,7 @@ The *Accession* column contains the ArrayExpress accession of each dataset -- th
 
 ## Detailed search through experiment metadata
 
-To demonstrate detailed search, we will use different example here:
+To demonstrate detailed search, we will use a different example here:
 
 ```{r search-lung-experiment}
 searchAtlasExperiments( query = "lung" , detailed = FALSE )
@@ -112,7 +106,22 @@ searchAtlasExperiments( query = "lung", secondaryFilter = "human", detailed = TR
 
 As we can see, a detailed search returns a *DataFrame* with more Atlas studies.
 
-## Downloading the data
+# Downloading and inspecting bulk data
+
+### Downloading a single Expression Atlas experiment summary
+
+Use `getAtlasExperiment()` function to download single Expression Atlas experiment by its accession. The function returns a *SimpleList* object (see package [S4Vectors](http://bioconductor.org/packages/release/bioc/html/S4Vectors.html)) with single entry named `rnaseq`.
+
+For example, to download single experiment:
+
+```{r download-experiment, eval=FALSE}
+mtab3007 <- getAtlasExperiment( "E-MTAB-3007" )
+# Downloading Expression Atlas experiment summary from:
+#  ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-3007/E-MTAB-3007-atlasExperimentSummary.Rdata
+# Successfully downloaded experiment summary object for E-MTAB-3007
+```
+
+### Downloading and inspecting multiple experiments from Expression Atlas
 
 To download the data for any/all of the experiments in your results, you can use the function `getAtlasData()`. This function accepts a vector of ArrayExpress accessions. The data is downloaded into a *SimpleList* object (see package [S4Vectors](http://bioconductor.org/packages/release/bioc/html/S4Vectors.html)), with one entry per experiment, listed by accession.
 
@@ -228,37 +237,113 @@ A brief outline of how the raw data was normalized is in the *experimentData* sl
 preproc( experimentData( affy126data ) )
 ```
 
-# Downloading a single Expression Atlas experiment summary
+### Two-channel microarray experiments
 
-You can also download data for a single Expression Atlas experiment using the `getAtlasExperiment()` function:
+Data from a two-channel microarray experiment, e.g. [E-GEOD-43049](https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-GEOD-43049), is represented as [MAList](https://bioconductor.org/packages/release/bioc/manuals/limma/man/limma.pdf) object in the SimpleList that is downloaded.
 
-```{r download-experiment, eval=FALSE}
-mtab3007 <- getAtlasExperiment( "E-MTAB-3007" )
-# Downloading Expression Atlas experiment summary from:
-#  ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-3007/E-MTAB-3007-atlasExperimentSummary.Rdata
-# Successfully downloaded experiment summary object for E-MTAB-3007
+```{r two-channel-microarray}
+# Downloading the data 
+geod43049 <- getAtlasExperiment("E-GEOD-43049")
+
+#Inspecting the data: 
+geod43049_data <- geod43049[[ "A-AGIL-28" ]]
+geod43049_data 
+
 ```
+
+The matrix of log2 fold-changes are in the *M* slot:
+
+```{r two-channe-inspect-M}
+
+head(geod43049_data$M)
+
+```
+
+The matrix of average log-intensities are in the *A* slot:
+
+```{r two-channe-inspect-A}
+
+head(geod43049_data$A)
+
+```
+
+# Visualizing bulk expression
 
 ## Downloading a single Expression Atlas experiment normalised data
 
-You can download normalised data for a single Expression Atlas experiment using the `getNormalisedAtlasExpression()` function:
+You can download normalised data for a single Expression Atlas experiment using the `getNormalisedAtlasExpression()` function. You can set normalization method:
+
+- `TPM`: transcripts per million
+
+  Loads precalculated TPM values from the experiment's TPM TSV file.
 
 ```{r download-tpm-expression, eval=FALSE}
 mtab1733_tpm <- getNormalisedAtlasExpression( "E-MTAB-1733", "tpm" )
 # Downloading XML file from FTP...
-# E-MTAB-4045  is  rnaseq_mrna_baseline , will continue downloading data
+# E-MTAB-1733  is  rnaseq_mrna_baseline , will continue downloading data
+# Downloading markers file:
+# https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-1733/E-MTAB-1733-tpms-markers.tsv
 # Downloading expression file from:
-#  ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-4045/E-MTAB-4045-tpms.tsv
+#  ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-1733/E-MTAB-1733-tpms.tsv
 # Downloading XML file from FTP...
 ```
 
+- `CPM`: counts per million
+
+  Loads the experiment's raw counts and calculates CPM values and TPM TSV file to retrieve gene names.
+
 ```{r download-cpm-expression, eval=FALSE}
 mtab1733_cpm <- getNormalisedAtlasExpression( "E-MTAB-1733", "cpm" )
-# Downloading XML file from FTP...
-# E-MTAB-4045  is  rnaseq_mrna_baseline , will continue downloading data
+# E-MTAB-1733  is  rnaseq_mrna_baseline , will continue downloading data
+# Downloading markers file:
+# https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-1733/E-MTAB-1733-tpms-markers.tsv
 # Downloading Expression Atlas experiment summary from:
-#  ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-4045/E-MTAB-4045-atlasExperimentSummary.Rdata
-# Successfully downloaded experiment summary object for E-MTAB-4045
+#  ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-1733/E-MTAB-1733-atlasExperimentSummary.Rdata
+# Downloading....
+# Successfully downloaded experiment summary object for E-MTAB-1733
+# Downloading expression file from:
+#  ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-1733/E-MTAB-1733-tpms.tsv
+```
+
+## Creating heatmap from normalised data from an Expression Atlas experiment
+
+You can create heatmap from downloaded normalised data for a single Expression Atlas experiment using the `heatmapAtlasExperiment()` function:
+
+By default, the heatmap displays the top-ranked marker genes for each tissue. Supply `gene_list` to include genes of interest alongside these markers, or set `markers = FALSE` to display your selected genes.
+
+When `markers = FALSE` and `gene_list = NULL`, the function selects the most variable genes across tissues. Use `top_n` to specify how many genes to display. In the example below we demonstrate `top_n = 20`.
+
+The `geneLabel` argument controls whether the heatmap displays gene names (`"name"`) or gene IDs (`"id"`).
+
+When `scaled = FALSE` bulk heatmaps display log-transformed expression values, `log(expression+1)`. When `scaled = TRUE` expression values are standardized to z-score for each genes across tissues.
+
+### Heatmaps using TPM expression
+
+You can download TPM-normalized expression data and plot top-ranked marker genes.
+
+Then, include selected genes alongside the marker genes.
+
+```{r plot-tpm-heatmap, eval=TRUE, fig.width=7, fig.height=8}
+mtab1733_tpm <- getNormalisedAtlasExpression( "E-MTAB-1733", "tpm" ) 
+
+mtab1733_heatmap_tpm_top <- heatmapAtlasExperiment( df = mtab1733_tpm, save_pdf = FALSE, show_plot = TRUE, palette = "viridis", markers = TRUE, gene_list = NULL, top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
+
+mtab1733_heatmap_tpm <- heatmapAtlasExperiment( df = mtab1733_tpm, save_pdf = FALSE, show_plot = TRUE, palette = "viridis", markers = TRUE, gene_list = c("FGR", "CFH", "STPG1"), top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
+
+```
+
+### Heatmaps using CPM expression
+
+You can download CPM-normalized expression data and plot only the selected genes, labelled by gene ID.
+
+Next, plot the 20 most variable genes across tissues, labelled by gene name.
+
+```{r plot-cpm-heatmap, eval=TRUE, fig.width=7, fig.height=8}
+mtab1733_cpm <- getNormalisedAtlasExpression( "E-MTAB-1733", "cpm" ) 
+
+mtab1733_heatmap_cpm <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = c("FGR", "CFH", "STPG1"), top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'id' )
+
+mtab1733_heatmap_cpm_topn <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = NULL, top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
 ```
 
 ## Downloading a single Expression Atlas differential experiment analytics data
@@ -271,32 +356,7 @@ mtab10104_dea <- getAnalyticsDifferentialAtlasExpression( "E-MTAB-10104" )
 # ftp://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-10104/E-MTAB-10104-analytics.tsv
 ```
 
-## Creating heatmap from normalised data of a Expression Atlas experiment
-
-You can create heatmap from downloaded normalised data for a single Expression Atlas experiment using the `getNormalisedAtlasExpression()` function:
-
-As default you can plot top ranked genes per tissue from downloaded experiment. You can also include your gene list of interest and plot it with top ranked genes or without. If markers = FALSE and gene list is NULL, the heatmap will plot top variable genes in the experiment e.g. top_n = 20. geneLabel parameter allows you to choose, whether to show Gene Ids or Gene names on the plot.
-
-```{r plot-tpm-heatmap, eval=TRUE, fig.width=7, fig.height=8}
-mtab1733_tpm <- getNormalisedAtlasExpression( "E-MTAB-1733", "tpm" ) 
-
-mtab1733_heatmap_tpm_top <- heatmapAtlasExperiment( df = mtab1733_tpm, save_pdf = FALSE, show_plot = TRUE, palette = "viridis", markers = TRUE, gene_list = NULL, top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
-
-mtab1733_heatmap_tpm <- heatmapAtlasExperiment( df = mtab1733_tpm, save_pdf = FALSE, show_plot = TRUE, palette = "viridis", markers = TRUE, gene_list = c("FGR", "CFH", "STPG1"), top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
-
-```
-
-And now using CPM data, instead of TPM:
-
-```{r plot-cpm-heatmap, eval=TRUE, fig.width=7, fig.height=8}
-mtab1733_cpm <- getNormalisedAtlasExpression( "E-MTAB-1733", "cpm" ) 
-
-mtab1733_heatmap_cpm <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = c("FGR", "CFH", "STPG1"), top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'id' )
-
-mtab1733_heatmap_cpm_topn <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = NULL, top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
-```
-
-## Creating a Volcano plot using normalised data from a differential Expression Atlas experiment
+## Creating a Volcano plot using differential expression data from a differential Expression Atlas experiment
 
 You can create volcano plot from downloaded differential expression data for a single Expression Atlas experiment using the `volcanoDifferentialAtlasExperiment()` function:
 
@@ -305,17 +365,19 @@ You can create volcano plot from downloaded differential expression data for a s
 mtab10104_dea <- getAnalyticsDifferentialAtlasExpression( "E-MTAB-10104" )
 
 head(mtab10104_dea)
-mtab10104 <-  volcanoDifferentialAtlasExperiment( df = mtab10104_dea, save_png = FALSE, show_plot = TRUE, low_fc_colour = "Gray", high_fc_colour = "Blue", cutoff = 1, show_volcanoplot_title = TRUE )
+mtab10104 <-  volcanoDifferentialAtlasExperiment( df = mtab10104_dea, save_png = FALSE, show_plot = FALSE, low_fc_colour = "Gray", high_fc_colour = "Blue", cutoff = 1, show_volcanoplot_title = TRUE )
 
 ```
 
 # Searching, downloading and visualising Single-Cell Expression Atlas experiments
 
-## Search Single Expression Atlas experiments
+## Search Single-Cell Expression Atlas experiments
 
 You can search for experiments in Atlas using the `searchSCAtlasExperiments()` function.
 
-```{r search-single-experiment}
+For this tutorial we will demonstrate several examples, including using secondaryFilter:
+
+```{r search-single-experiment, eval= FALSE}
 search_1 <- searchSCAtlasExperiments( query = "endoderm" )
 print(search_1)
 
@@ -335,6 +397,8 @@ print(search_5)
 
 ## Downloading a study into a SingleCellExperiment object
 
+**The first single cell import may download and configure a Python environment through zellkonverter, no manual installation is required.**
+
 You can download data for a Single-Cell Expression Atlas experiment using the `getAtlasSCExperiment()` function:
 
 ```{r search-single-cell-experiment, eval=FALSE}
@@ -343,9 +407,13 @@ enad19 <- getAtlasSCExperiment( "E-ENAD-19" )
 
 ```
 
-## Visualise a dimensionality reduction plot of a SingleCellExperiment object
+## Visualize SingleCellExperiment object
+
+### Dimensional reduction plot of a SingleCellExperiment object
 
 Let's use an example for pluripotency of human early embryos and embryonic stem cells by single cell RNA-seq.
+
+You can create dimensional reduction plot using `plotDimRedSCAtlasExperiment()` function. You can use `plot_layers` to add ggplot2 components, such as `theme_classic()` (see [ggplot2](https://ggplot2.tidyverse.org)).
 
 ```{r plot-single-cell-dimensions}
 egeod36552 <- getAtlasSCExperiment( "E-GEOD-36552" )
@@ -357,23 +425,26 @@ print(reducedDimNames(egeod36552))
 print("Column data names:")
 print(colnames(colData(egeod36552)))
 
-egeod36552_pca <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_pca", colorby = "time", save_pdf = FALSE)
+egeod36552_pca <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_pca", colorby = "time", save_pdf = FALSE, plot_layers = NULL) 
 print(egeod36552_pca)
 
-egeod36552_umap <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "cell_type", save_pdf = FALSE)
+egeod36552_umap <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "cell_type", save_pdf = FALSE, plot_layers = NULL)
 print(egeod36552_umap)
 
-egeod36552_umap_louvain <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "louvain_resolution_2.0", save_pdf = FALSE, plot_layers = list(ggplot2::theme_classic(), ggplot2::theme(legend.position = "left"))) 
+egeod36552_umap_louvain <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "louvain_resolution_2.0", save_pdf = TRUE, filename = 'try_norm', plot_layers = list(theme_classic(), theme(legend.position = "left" ))) 
 print(egeod36552_umap_louvain)
 
 ```
 
-## Plot a gene expression heatmap from a SingleCellExperiment object
+### Plot a gene expression heatmap from a SingleCellExperiment object
 
 For the default cluster or selected clusters with Expression Atlas marker genes, you can use the `heatmapSCAtlasExperiment()` function:
 
+By default, when `genes = NULL`, the package will choose Atlas's default clustering.
+
+In the example below we selected `sel.K=6`, so the package will select marker set for an Atlas clustering with six clusters. The row annotation identifies the cluster associated with each marker gene.
+
 ```{r plot-single-cell-heatmap}
-egeod36552 <- getAtlasSCExperiment( "E-GEOD-36552" )
 
 egeod36552_heatmap <- heatmapSCAtlasExperiment( egeod36552, genes=NULL, sel.K=NULL, scaleNormExp=TRUE, show_row_names=FALSE, save_pdf = FALSE) 
 print(egeod36552_heatmap)
@@ -382,10 +453,9 @@ egeod36552_heatmap_marker <- heatmapSCAtlasExperiment( egeod36552, genes=NULL, s
 print(egeod36552_heatmap_marker)
 ```
 
-For user selected genes:
+Use `genes = c('ENSG00000151611','ENSG00000020577', 'ENSG00000188869')` to plot genes of interest:
 
 ```{r plot-single-cell-selected-genes-heatmap}
-egeod36552 <- getAtlasSCExperiment( "E-GEOD-36552" )
 
 egeod36552_heatmap_selected <- heatmapSCAtlasExperiment( egeod36552, genes=c('ENSG00000151611','ENSG00000020577', 'ENSG00000188869' ), sel.K=NULL, scaleNormExp=FALSE, show_row_names=TRUE, geneLabel ='name', save_pdf = FALSE) 
 print(egeod36552_heatmap_selected)
@@ -394,17 +464,16 @@ egeod36552_heatmap_selected_scaled <- heatmapSCAtlasExperiment( egeod36552, gene
 print(egeod36552_heatmap_selected_scaled)
 ```
 
-## Dot-plot for a SingleCellExperiment object
+### Dot-plot for a SingleCellExperiment object
 
-For example, if we chose one marker gene from each of the clusters (k = 4) in the previous example, we can use the `dotPlotSCAtlasExperiment()` function to plot the average expression of these genes across the clusters:
+For example, if we chose one marker gene from each of the clusters (`k = 4`), we can use the `dotPlotSCAtlasExperiment()` function to plot the average expression of genes of interest across the clusters:
 
 ```{r plot-single-cell-dotplot, fig.width=7, fig.height=4}
-egeod36552 <- getAtlasSCExperiment( "E-GEOD-36552" )
 
 egeod36552_dot_plot <- dotPlotSCAtlasExperiment(egeod36552, genes=c('ENSG00000166681','ENSG00000178928', 'ENSG00000142182' , 'ENSG00000160282' ), sel.K=4, geneLabel = 'name', save_pdf = FALSE, dot_theme = NULL)
 print(egeod36552_dot_plot)
 
-egeod36552_dot_plot_scale <- dotPlotSCAtlasExperiment(egeod36552, genes=c('ENSG00000166681','ENSG00000178928', 'ENSG00000142182' , 'ENSG00000160282' ), sel.K=4, scaleNormExp=TRUE, geneLabel = 'id', save_pdf = FALSE, dot_theme = list(ggplot2::theme_classic()))
+egeod36552_dot_plot_scale <- dotPlotSCAtlasExperiment(egeod36552, genes=c('ENSG00000166681','ENSG00000178928', 'ENSG00000142182' , 'ENSG00000160282' ), sel.K=4, scaleNormExp=TRUE, geneLabel = 'id', save_pdf = FALSE, dot_theme = list(theme_classic()))
 print(egeod36552_dot_plot_scale)
 
 
