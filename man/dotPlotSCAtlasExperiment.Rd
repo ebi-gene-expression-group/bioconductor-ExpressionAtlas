@@ -33,7 +33,8 @@
     }
     \item{ dot_theme }{
         Allows user to put a list of ggplot2 components, such as themes, to be added before saving and returning the dot plot. 
-        e.g. dot_theme = list(ggplot2::theme_classic())
+        For example, \code{list(theme_classic())}.
+        Defaults to \code{NULL}, which adds no additional components.
     }
 }
 \value{
