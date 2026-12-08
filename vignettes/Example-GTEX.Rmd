@@ -1,6 +1,6 @@
 ---
 title: "Accessing GTEX RNA-seq data from Expression Atlas"
-author: "Pedro Madrigal, Anil Thanki"
+author: "Pedro Madrigal, Anil Thanki, Iris Yu, Renata Borisova"
 affiliation: "EMBL-EBI"
 date: "`r Sys.Date()`"
 output:
@@ -16,20 +16,11 @@ vignette: >
     %\VignetteEncoding{UTF-8}
 ---
 
+This vignette demonstrates how to access and analyze GTEX RNA-seq data from Expression Atlas.
 
-This vignette demonstrates how to access and analyze GTEX RNA-seq data from Expression Atlas. The example shows how to:
+The following example uses the `ExpressionAtlas` package to access `E-MTAB-5200` dataset (2013 samples). Please note, you can also use the same workflow with a newer dataset such as E-GTEX-8. Larger datasets may take longer to download and load.
 
-1. Search GTEX data.
-2. Retrieve GTEX data.
-3. Get raw counts and normalized expression data.
-4. Create heatmaps for visualization of gene expression patterns.
-5. Filter and analyze specific genes of interest across GTEX tissues.
-
-
-The following example uses the `ExpressionAtlas` package to access `E-MTAB-5200` dataset (2013 samples).
-Please note, you can also use the same workflow with a newer dataset such as E-GTEX-8. 
-Larger datasets may take longer to download and load. 
-
+## Search GTEX data
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message=FALSE, warning=TRUE)
@@ -40,13 +31,14 @@ suppressMessages( library( ExpressionAtlas ) )
 suppressMessages( library( SummarizedExperiment ) )
 ```
 
-
 ```{r search-and-download-gtex}
 # Search for experiment. 
 atlasRes <- searchAtlasExperiments( query = "gtex" )
 atlasRes
 
 ```
+
+## Download and inspect GTEX experiment
 
 ```{r downolad-GTEX}
 # Download experiment. 
@@ -60,6 +52,8 @@ metadata( gtex$rnaseq )
 
 ```
 
+## Get normalized data for GTEX experiment
+
 ```{r normalise-GTEX}
 # Download normalised expression data for experiment. 
 gtex_tpm <- getNormalisedAtlasExpression( experimentAccession = "E-MTAB-5200", normalisation = "tpm" )
@@ -67,6 +61,7 @@ head(gtex_tpm)
 
 ```
 
+## Visualize gene expression using heatmaps
 
 ```{r gtex-tpm-heatmap, fig.width=7, fig.height=8}
 
@@ -77,7 +72,6 @@ gtex_heatmap <- heatmapAtlasExperiment( df = gtex_tpm, save_pdf= FALSE, show_plo
 gtex_heatmap_genes <- heatmapAtlasExperiment( df = gtex_tpm, save_pdf= FALSE, show_plot = TRUE, palette = "viridis", markers = FALSE, gene_list = c("TP53", "CDKN2A", "ARID1A", "KRAS", "PTEN", "TERT", "CDKN2B", "SMAD4", "PIK3CA", "RB1"), top_n = NULL, scaled = FALSE, show_heatmap_title = TRUE )
 
 ```
-
 
 ```{r session-info}
 sessionInfo()

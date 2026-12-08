@@ -1,6 +1,6 @@
 ---
 title: "Accessing data from Single-Cell Expression Atlas"
-author: "Pedro Madrigal"
+author: "Pedro Madrigal, Iris Yu, Renata Borisova"
 affiliation: "EMBL-EBI"
 date: "`r Sys.Date()`"
 output:
@@ -28,11 +28,15 @@ library( SingleCellExperiment )
 library( ggplot2 )
 ```
 
+## Search for single-cell experiment
+
 ```{r single-cell-search,eval=TRUE}
 
 sc_search_results <- searchSCAtlasExperiments( query = "hematopoietic", secondaryFilter = "old" )
 print(sc_search_results)
 ```
+
+## Download and inspect single-cell experiment
 
 ```{r single-cell-download, eval=TRUE}
 
@@ -47,9 +51,10 @@ print(colnames(colData(geod81383 )))
 
 ```
 
-```{r single-cel-plot-cluster, eval=TRUE}
-# Colour the same UMAP by Louvain cluster, genotype, age, and cell line.
+## Visualize single-cell experiment using dimensionality reduction plot
 
+```{r single-cell-plot-cluster, eval=TRUE}
+# Colour the same UMAP by Louvain cluster, genotype, age, and cell line.
 plotDimRedSCAtlasExperiment(geod81383, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "louvain_resolution_0.1", save_pdf = FALSE, plot_layers = list(ggplot2::theme_classic()))
 
 plotDimRedSCAtlasExperiment(geod81383, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "genotype", save_pdf = FALSE, plot_layers = list(ggplot2::theme_classic()))
@@ -59,17 +64,19 @@ plotDimRedSCAtlasExperiment(geod81383, dimRed = "X_umap_neighbors_n_neighbors_20
 plotDimRedSCAtlasExperiment(geod81383, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "cell_line", save_pdf = FALSE, plot_layers = list(ggplot2::theme_classic() , ggplot2::scale_colour_brewer(palette = "Accent")))
 ```
 
-```{r single-cell-heatmap-plot, eval=TRUE}
+## Create heatmaps and dot-pots to explore gene expression
 
+```{r single-cell-heatmap-plots, eval=TRUE}
 # Plot marker genes for K = 3 using unscaled normalized expression.
 heatmapSCAtlasExperiment(geod81383, genes=NULL, sel.K=3, scaleNormExp=FALSE, show_row_names=FALSE, save_pdf = FALSE ) 
 
-
 # Plot the same marker genes after scaling expression for each gene.
-heatmapSCAtlasExperiment(geod81383, genes=NULL, sel.K=3, scaleNormExp=TRUE, show_row_names=FALSE, save_pdf = FALSE) 
+heatmapSCAtlasExperiment(geod81383, genes=NULL, sel.K= 3, scaleNormExp=TRUE, show_row_names=FALSE, save_pdf = FALSE) 
+```
 
+```{r dot-plots-single-cell, eval = TRUE}
 # Plot unscaled expression and display Gene names. 
-dotPlotSCAtlasExperiment(geod81383, genes=c('ENSG00000185664', 'ENSG00000205777', 'CD36'), sel.K=3, scaleNormExp=TRUE, geneLabel = 'name', save_pdf = FALSE, dot_theme = list(ggplot2::theme_classic()))
+dotPlotSCAtlasExperiment(geod81383, genes=c('ENSG00000185664', 'ENSG00000205777', 'CD36'), sel.K=3, scaleNormExp=FALSE, geneLabel = 'name', save_pdf = FALSE, dot_theme = list(ggplot2::theme_classic()))
 
 # Plot scaled expression and display Gene IDs. 
 dotPlotSCAtlasExperiment(geod81383, genes=c('ENSG00000185664','ENSG00000205777', 'CD36'), sel.K=3, scaleNormExp=TRUE, geneLabel = 'id', save_pdf = FALSE, dot_theme = list(ggplot2::theme_classic()))
