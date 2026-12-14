@@ -1361,11 +1361,13 @@ searchAtlasExperiments <- function( query, secondaryFilter = NULL, detailed = FA
   retry_connect <- httr::RETRY(
     "GET",
     url = url,
+    httr::timeout(300),
     httr::user_agent(.expression_atlas_user_agent),
     times = 5,
     pause_base = 1,
     pause_cap = 60,
-    quit = TRUE 
+    quiet = TRUE,
+    terminate_on = c(400, 401, 403, 404, 405, 410, 422)
   )
   
   # Stop if connection fails.
