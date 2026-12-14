@@ -1,3 +1,5 @@
+.expression_atlas_user_agent <- "bioc-expressionatlas/2.6.1"
+
 # ----- Bulk  ----
 
 # getAtlasExperiment
@@ -1159,7 +1161,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
   message( "Searching for experiments matching your query ..." )
   
   # Check the query works with httr.
-  response <- GET(queryURL, httr::user_agent("bioc-expressionatlas/2.6.0"))
+  response <- GET(queryURL, httr::user_agent(.expression_atlas_user_agent))
   
   # Make sure the HTTP request worked.
   if( status_code( response ) != 200 ) {
@@ -1185,7 +1187,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
   if (resource == "scxa") {
     # first search with the 'query' and retrieve accessions
     query_ctw1 <- paste( cell_type_wheel,as.character(query), sep = "" )
-    response_ctw1 <- GET( query_ctw1, httr::user_agent("bioc-expressionatlas/2.6.0"))
+    response_ctw1 <- GET( query_ctw1, httr::user_agent(.expression_atlas_user_agent))
     # Make sure the HTTP request worked.
     if( status_code( response_ctw1 ) != 200 ) {
       stop( paste( "Error running query to cell-type wheel, Received HTTP error code", status_code( response_ctw1 )) )
@@ -1200,7 +1202,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
       
     } else {
       query_ctw2 <- paste( cell_type_wheel,as.character(secondaryFilter), sep = "" )
-      response_ctw2 <- GET( query_ctw2, httr::user_agent("bioc-expressionatlas/2.6.0"))
+      response_ctw2 <- GET( query_ctw2, httr::user_agent(.expression_atlas_user_agent))
       if( status_code( response_ctw2 ) != 200 ) { 
         stop( paste( "Error running query to cell-type wheel, Received HTTP error code", status_code( response_ctw2 )) )
       } else { 
@@ -1243,7 +1245,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
   )
   
   # Query Atlas API to get the species, type and title. 
-  atlasAPIresponse <- GET( atlas_api, httr::user_agent("bioc-expressionatlas/2.6.0"))
+  atlasAPIresponse <- GET( atlas_api, httr::user_agent(.expression_atlas_user_agent))
   
   # Make sure the HTTP request worked.
   if( status_code( atlasAPIresponse ) != 200 ) {
@@ -1359,6 +1361,7 @@ searchAtlasExperiments <- function( query, secondaryFilter = NULL, detailed = FA
   retry_connect <- httr::RETRY(
     "GET",
     url = url,
+    httr::user_agent(.expression_atlas_user_agent),
     times = 5,
     pause_base = 1,
     pause_cap = 60,
