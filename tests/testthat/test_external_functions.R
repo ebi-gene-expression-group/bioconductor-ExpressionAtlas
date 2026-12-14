@@ -221,4 +221,26 @@ test_that("Checking valid asseccion for getAtlasSCExperiment function", {
 })
 
 
-
+# test .data_text_with_retry will download cluster file 
+test_that(".data_text_with_retry doenloads cluster file", {
+  skip_if_offline()
+  
+  url <- paste0(
+    "https://ftp.ebi.ac.uk/pub/databases/microarray/data/",
+    "atlas/sc_experiments/E-GEOD-81383/",
+    "E-GEOD-81383.clusters.tsv"
+  )
+  
+  text <- .download_text_with_retry(url)
+  
+  clusters <- read.table(
+    text = text,
+    header = TRUE,
+    sep = "\t",
+    check.names = FALSE
+  )
+  
+  expect_gt(nrow(clusters), 0)
+  expect_true("K" %in% colnames(clusters))
+})
+  

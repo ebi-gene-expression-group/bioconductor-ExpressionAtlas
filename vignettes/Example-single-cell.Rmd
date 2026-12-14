@@ -22,6 +22,8 @@ This vignette demonstrates how to access and visualize dataset [E-GEOD-81383](ht
 knitr::opts_chunk$set(message=FALSE, warning=FALSE)
 ```
 
+## Load packages
+
 ```{r load-packages}
 library( ExpressionAtlas ) 
 library( SingleCellExperiment )

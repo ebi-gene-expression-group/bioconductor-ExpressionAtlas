@@ -1344,6 +1344,28 @@ searchAtlasExperiments <- function( query, secondaryFilter = NULL, detailed = FA
   }
 }
 
+# .download_text_with_retry
+# - Internal helper to help retry the connection for cluster file download 
+
+.download_text_with_retry <- function(url) {
+  retry_connect <- httr::RETRY(
+    "GET",
+    url = url,
+    times = 5,
+    pause_base = 1,
+    pause_cap = 60,
+    quit = TRUE 
+  )
+  
+  # Stop if connection fails.
+  httr::stop_for_status(retry_connect, task = NULL)
+  
+  #Extract the downloaded file.
+  httr::content(retry_connect, type = 'text', encoding = 'UTF-8')
+  
+  
+}
+
 
 # getAtlasSCExperiment 
 # - Download and return the SingleCellExperiemnt object representing a single
@@ -1619,9 +1641,12 @@ heatmapSCAtlasExperiment <- function(
       sep = "/"
     )
     
+    # Extract downloaded file. 
+    cluster_extract <- .download_text_with_retry(paste0(exp_url_path, ".clusters.tsv"))
+    
     # Read the cluster table and check that it contains K and sel.K.
     clusters_exp <- utils::read.table(
-      paste0(exp_url_path, ".clusters.tsv"),
+      text = cluster_extract,
       header = TRUE,
       sep = "\t",
       check.names = FALSE,
@@ -1644,7 +1669,11 @@ heatmapSCAtlasExperiment <- function(
       stop("Select exactly one K present in the cluster file.")
     }
     
-    # Read the marker gene table for the selected K.
+    
+    # Extract downloaded file.
+    marker_extract <- .download_text_with_retry(paste0(exp_url_path, ".marker_genes_", sel.K, ".tsv"))
+   
+     # Read the marker gene table for the selected K.
     markers_exp <- utils::read.table(
       paste0(
         exp_url_path,
@@ -1941,8 +1970,11 @@ dotPlotSCAtlasExperiment <- function(
     sep = "/"
   )
   
+  cluster_extract <- .download_text_with_retry(paste0(exp_url_path, ".clusters.tsv"))
+  
+  # Read the cluster table and check that it contains K and sel.K.
   clusters_exp <- utils::read.table(
-    paste0(exp_url_path, ".clusters.tsv"),
+    text = cluster_extract,
     header = TRUE,
     sep = "\t",
     check.names = FALSE,
