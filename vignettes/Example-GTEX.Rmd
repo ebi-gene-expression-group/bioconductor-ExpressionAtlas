@@ -18,18 +18,20 @@ vignette: >
 
 This vignette demonstrates how to access and analyze GTEX RNA-seq data from Expression Atlas.
 
-The following example uses the `ExpressionAtlas` package to access `E-MTAB-5200` dataset (2013 samples). Please note, you can also use the same workflow with a newer dataset such as E-GTEX-8. Larger datasets may take longer to download and load.
-
-## Search GTEX data
+The following example uses the `ExpressionAtlas` package to access [E-MTAB-5200](https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-MTAB-5200) dataset (2013 samples). Please note, you can also use the same workflow with a newer dataset such as E-GTEX-8. Larger datasets may take longer to download and load.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(message=FALSE, warning=TRUE)
 ```
 
+## Load the packages 
+
 ```{r load-package}
 suppressMessages( library( ExpressionAtlas ) )
 suppressMessages( library( SummarizedExperiment ) )
 ```
+
+## Search GTEX data
 
 ```{r search-and-download-gtex}
 # Search for experiment. 

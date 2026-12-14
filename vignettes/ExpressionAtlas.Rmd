@@ -3,12 +3,6 @@ title: "ExpressionAtlas package vignette"
 author: "Maria Keays, Pedro Madrigal, Anil Thanki, Iris Yu, Renata Borisova"
 date: "`r Sys.Date()`"
 output:
-  word_document:
-    toc: true
-    toc_depth: '3'
-  pdf_document:
-    toc: true
-    toc_depth: '3'
   html_document:
     toc: true
     toc_depth: 3
@@ -20,8 +14,10 @@ keywords:
 - "RNA-seq"
 - ExpressionAtlas
 - Bioconductor
-vignette: "%\\VignetteEngine{knitr::rmarkdown} %\\VignetteIndexEntry{ExpressionAtlas}
-  %\\VignetteEncoding{UTF-8}\n"
+vignette: >
+    %\VignetteEngine{knitr::rmarkdown}
+    %\VignetteIndexEntry{ExpressionAtlas}
+    %\VignetteEncoding{UTF-8}
 ---
 
 # Expression Atlas package
@@ -44,8 +40,6 @@ if (!requireNamespace("BiocManager", quietly = TRUE))
 
 BiocManager::install("ExpressionAtlas")
 ```
-
-Load the packages used in this vignette:
 
 ```{r load-packages}
 invisible(lapply(
@@ -101,6 +95,9 @@ It can work with a secondary filter as well:
 ```{r search-human-lung-experiments}
 searchAtlasExperiments( query = "lung", secondaryFilter = "human", detailed = FALSE )
 
+```
+
+```{r }
 searchAtlasExperiments( query = "lung", secondaryFilter = "human", detailed = TRUE )
 ```
 
@@ -123,7 +120,7 @@ mtab3007 <- getAtlasExperiment( "E-MTAB-3007" )
 
 ### Downloading and inspecting multiple experiments from Expression Atlas
 
-To download the data for any/all of the experiments in your results, you can use the function `getAtlasData()`. This function accepts a vector of ArrayExpress accessions. The data is downloaded into a *SimpleList* object (see package [S4Vectors](http://bioconductor.org/packages/release/bioc/html/S4Vectors.html)), with one entry per experiment, listed by accession.
+To download the data for any/all of the experiments in your results, you can use the function `getAtlasData()`. This function accepts a vector of ArrayExpress accessions. The data is downloaded into a *SimpleList* object, with one entry per experiment, listed by accession.
 
 For example, to download all the datasets in your results:
 
@@ -235,36 +232,6 @@ A brief outline of how the raw data was normalized is in the *experimentData* sl
 
 ```{r inspect-microarray-preprocessing}
 preproc( experimentData( affy126data ) )
-```
-
-### Two-channel microarray experiments
-
-Data from a two-channel microarray experiment, e.g. [E-GEOD-43049](https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/experiments/E-GEOD-43049), is represented as [MAList](https://bioconductor.org/packages/release/bioc/manuals/limma/man/limma.pdf) object in the SimpleList that is downloaded.
-
-```{r two-channel-microarray}
-# Downloading the data 
-geod43049 <- getAtlasExperiment("E-GEOD-43049")
-
-#Inspecting the data: 
-geod43049_data <- geod43049[[ "A-AGIL-28" ]]
-geod43049_data 
-
-```
-
-The matrix of log2 fold-changes are in the *M* slot:
-
-```{r two-channe-inspect-M}
-
-head(geod43049_data$M)
-
-```
-
-The matrix of average log-intensities are in the *A* slot:
-
-```{r two-channe-inspect-A}
-
-head(geod43049_data$A)
-
 ```
 
 # Visualizing bulk expression
@@ -397,7 +364,7 @@ print(search_5)
 
 ## Downloading a study into a SingleCellExperiment object
 
-**The first single cell import may download and configure a Python environment through zellkonverter, no manual installation is required.**
+**The first single cell import may download and configure a Python environment through zellkonverter. No manual installation is normally required.**
 
 You can download data for a Single-Cell Expression Atlas experiment using the `getAtlasSCExperiment()` function:
 
@@ -431,7 +398,7 @@ print(egeod36552_pca)
 egeod36552_umap <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "cell_type", save_pdf = FALSE, plot_layers = NULL)
 print(egeod36552_umap)
 
-egeod36552_umap_louvain <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "louvain_resolution_2.0", save_pdf = TRUE, filename = 'try_norm', plot_layers = list(theme_classic(), theme(legend.position = "left" ))) 
+egeod36552_umap_louvain <- plotDimRedSCAtlasExperiment(egeod36552, dimRed = "X_umap_neighbors_n_neighbors_20", colorby = "louvain_resolution_2.0", save_pdf = FALSE, plot_layers = list(theme_classic(), theme(legend.position = "left" ))) 
 print(egeod36552_umap_louvain)
 
 ```
@@ -442,7 +409,7 @@ For the default cluster or selected clusters with Expression Atlas marker genes,
 
 By default, when `genes = NULL`, the package will choose Atlas's default clustering.
 
-In the example below we selected `sel.K=6`, so the package will select marker set for an Atlas clustering with six clusters. The row annotation identifies the cluster associated with each marker gene.
+In the example below we selected `sel.K=6`, so the package will select marker set for an Atlas clustering with six clusters:
 
 ```{r plot-single-cell-heatmap}
 
@@ -453,7 +420,7 @@ egeod36552_heatmap_marker <- heatmapSCAtlasExperiment( egeod36552, genes=NULL, s
 print(egeod36552_heatmap_marker)
 ```
 
-Use `genes = c('ENSG00000151611','ENSG00000020577', 'ENSG00000188869')` to plot genes of interest:
+Use `genes = c()` to plot genes of interest:
 
 ```{r plot-single-cell-selected-genes-heatmap}
 
