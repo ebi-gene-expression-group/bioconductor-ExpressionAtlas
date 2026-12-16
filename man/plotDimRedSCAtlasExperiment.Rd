@@ -22,7 +22,8 @@
     }
     \item{ plot_layers }{
         Allows user to put a list of ggplot2 components, such as themes, to be added before saving and returning the dot plot. 
-        e.g. plot_layers = list(ggplot2::theme_classic())
+        For example, \code{list(theme_classic())}.
+        Defaults to \code{NULL}, which adds no additional components.
     }
 }
 
@@ -37,5 +38,5 @@
     # Download the experiment summary for E-ENAD-19
     enad19 <- getAtlasSCExperiment( "E-ENAD-19" )
 
-    plotDimRedSCAtlasExperiment(enad19, dimRed = "X_pca", colorby = "age" )
+    plotDimRedSCAtlasExperiment(enad19, dimRed = "X_pca", colorby = "age", save_pdf = FALSE, plot_layers = NULL)
 }

@@ -1,3 +1,5 @@
+.expression_atlas_user_agent <- "bioc-expressionatlas/2.6.1"
+
 # ----- Bulk  ----
 
 # getAtlasExperiment
@@ -760,12 +762,20 @@ heatmapAtlasExperiment <- function(df,
   # Title done according to parameters chosen for heatmap. 
   title <- paste("Gene Expression for top ", top_n, " Genes", sep = "")
   
+  # Gene names for the title. 
+  genes_title_names <- unique(topNgeneNames)
+  
   if(markers && length(gene_list) > 0) {
-    title <- paste("Top ranked genes with gene list")
+    title <- paste("Top ranked genes with genes of interest")
   } else if (markers && length(gene_list) == 0) {
     title <- ("Top ranked genes ")
   } else if (!is.na(markers) && length(gene_list) > 0) {
-    title <- ("Gene list ")
+    title <- if (length(gene_list) <= 3) {
+      paste("Expression of", paste(genes_title_names, collapse = ", "))
+    } else {
+      paste("Expression of", length(genes_title_names), "genes of interest")
+    }
+   
   }
   
   # If scaled = TRUE, z-score displayed on heatmap bar. 
@@ -961,7 +971,8 @@ volcanoDifferentialAtlasExperiment <- function(df,
         x = logFC_col,
         y = "-log10(p-value)"
       ) +
-      theme_minimal()
+      theme_minimal() +
+      theme(plot.title = element_text(hjust = 0.5))
     
     # PDF Output (Only if save_pdf = TRUE).
     if (save_png) {
@@ -1006,13 +1017,17 @@ volcanoDifferentialAtlasExperiment <- function(df,
 # .searcg_gxa_experiemnts_yaml 
 # - Internal helper to search experiments using YAML. 
 
-.search_gxa_experiments_yaml <- function(query_yaml, attempts = 7, delay = 3) {
+.search_gxa_experiments_yaml <- function(query_yaml, attempts = 5, delay = 3) {
   yaml_gxa <- "https://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/gxa-studies.yaml"
+  
+  yaml_response <- NULL 
+  error_yaml <- NULL 
   
   for (i in seq_len(attempts)) {
     yaml_response <- tryCatch(
-      GET(yaml_gxa, httr::timeout(60)),
+      GET(yaml_gxa, httr::config(connecttimeout = 30), httr::timeout(60)),
       error = function(e) {
+        error_yaml <<- conditionMessage(e)
         message(paste("Attempt", i, "failed: ", e$message))
         NULL
       }
@@ -1022,8 +1037,9 @@ volcanoDifferentialAtlasExperiment <- function(df,
     if (i < attempts) Sys.sleep(delay)
   }
   
-  if (is.null(yaml_response)) {
-    stop("YAML failed to download after multiple attempts.")
+  if (inherits(yaml_response, "error")) {
+    stop("YAML failed to download after multiple attempts.", attempts,
+         " attempts. Last error :", error_yaml)
   }
   
   # Check if the request was successful.
@@ -1153,7 +1169,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
   message( "Searching for experiments matching your query ..." )
   
   # Check the query works with httr.
-  response <- GET( queryURL )
+  response <- GET(queryURL, httr::user_agent(.expression_atlas_user_agent))
   
   # Make sure the HTTP request worked.
   if( status_code( response ) != 200 ) {
@@ -1169,39 +1185,38 @@ volcanoDifferentialAtlasExperiment <- function(df,
   }
   
   # Parse the JSON document.
-  parsedJSON <- fromJSON( txt = queryURL )
+  parsedJSON <- fromJSON( txt = content(response, "text", encoding = "UTF-8"))
   
   # Get the number of experiments found.
   numExps <- as.numeric( parsedJSON$hitCount )
   
   
-  
-  # search cell type wheel.
+  #search cell type wheel.
   if (resource == "scxa") {
     # first search with the 'query' and retrieve accessions
     query_ctw1 <- paste( cell_type_wheel,as.character(query), sep = "" )
-    response_ctw1 <- GET( query_ctw1 )
+    response_ctw1 <- GET( query_ctw1, httr::user_agent(.expression_atlas_user_agent))
     # Make sure the HTTP request worked.
     if( status_code( response_ctw1 ) != 200 ) {
       stop( paste( "Error running query to cell-type wheel, Received HTTP error code", status_code( response_ctw1 )) )
     } else {
       message( "Query to cell-type wheel successful." )
     }
-    parsedJSON_ctw1 <- fromJSON( txt = query_ctw1 )
-    
+    parsedJSON_ctw1 <- fromJSON(txt = content(response_ctw1, "text", encoding = "UTF-8"))
+
     # Second, search with the 'secondaryFilter' and retrieve accessions. 
     if( missing(secondaryFilter) || is.null(secondaryFilter) ) {
       additionalExps <- unique(unlist(parsedJSON_ctw1$experimentAccessions))
       
     } else {
       query_ctw2 <- paste( cell_type_wheel,as.character(secondaryFilter), sep = "" )
-      response_ctw2 <- GET( query_ctw2 )
+      response_ctw2 <- GET( query_ctw2, httr::user_agent(.expression_atlas_user_agent))
       if( status_code( response_ctw2 ) != 200 ) { 
         stop( paste( "Error running query to cell-type wheel, Received HTTP error code", status_code( response_ctw2 )) )
       } else { 
         message( "Query to cell-type wheel successful." )
       }
-      parsedJSON_ctw2 <- fromJSON( txt = query_ctw2 )
+      parsedJSON_ctw2 <- fromJSON(txt = content(response_ctw2, "text", encoding = "UTF-8"))
       additionalExps <- intersect( unique(unlist(parsedJSON_ctw1$experimentAccessions))  ,   unique(unlist(parsedJSON_ctw2$experimentAccessions))   )
     }
     additionalNumExps <- length( additionalExps )
@@ -1228,9 +1243,6 @@ volcanoDifferentialAtlasExperiment <- function(df,
   # If there were no results, quit here.
   if( numExps == 0 && additionalNumExps == 0 ) {
     return( message( "No results found. Cannot continue." ) )
-    
-  } else {
-    message( paste( "Found", numExps+additionalNumExps, "experiments matching your query." ) )
   }
   
   ebiResult <- DataFrame(
@@ -1241,7 +1253,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
   )
   
   # Query Atlas API to get the species, type and title. 
-  atlasAPIresponse <- GET( atlas_api )
+  atlasAPIresponse <- GET( atlas_api, httr::user_agent(.expression_atlas_user_agent))
   
   # Make sure the HTTP request worked.
   if( status_code( atlasAPIresponse ) != 200 ) {
@@ -1253,7 +1265,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
       )
     )
   } else {
-    message( "Query successful." )
+    message( "Query response retrieved successfully." )
   }
   
   # Parse the JSON document.
@@ -1268,6 +1280,12 @@ volcanoDifferentialAtlasExperiment <- function(df,
   
   filtered_data <- experiment_data[experiment_data$Accession %in% ebiResult$Accession, , drop = FALSE]
   
+  message(
+    paste(
+      "Found", nrow(filtered_data),
+      "experiments matching your query."
+    )
+  )
   return( filtered_data )
   
 }
@@ -1342,6 +1360,31 @@ searchAtlasExperiments <- function( query, secondaryFilter = NULL, detailed = FA
       }
     )
   }
+}
+
+# .download_text_with_retry
+# - Internal helper to help retry the connection for cluster file download 
+
+.download_text_with_retry <- function(url) {
+  retry_connect <- httr::RETRY(
+    "GET",
+    url = url,
+    httr::timeout(300),
+    httr::user_agent(.expression_atlas_user_agent),
+    times = 5,
+    pause_base = 1,
+    pause_cap = 60,
+    quiet = TRUE,
+    terminate_on = c(400, 401, 403, 404, 405, 410, 422)
+  )
+  
+  # Stop if connection fails.
+  httr::stop_for_status(retry_connect, task = NULL)
+  
+  #Extract the downloaded file.
+  httr::content(retry_connect, type = 'text', encoding = 'UTF-8')
+  
+  
 }
 
 
@@ -1619,9 +1662,12 @@ heatmapSCAtlasExperiment <- function(
       sep = "/"
     )
     
+    # Extract downloaded file. 
+    cluster_extract <- .download_text_with_retry(paste0(exp_url_path, ".clusters.tsv"))
+    
     # Read the cluster table and check that it contains K and sel.K.
     clusters_exp <- utils::read.table(
-      paste0(exp_url_path, ".clusters.tsv"),
+      text = cluster_extract,
       header = TRUE,
       sep = "\t",
       check.names = FALSE,
@@ -1644,14 +1690,13 @@ heatmapSCAtlasExperiment <- function(
       stop("Select exactly one K present in the cluster file.")
     }
     
-    # Read the marker gene table for the selected K.
+    
+    # Extract downloaded file.
+    marker_extract <- .download_text_with_retry(paste0(exp_url_path, ".marker_genes_", sel.K, ".tsv"))
+   
+     # Read the marker gene table for the selected K.
     markers_exp <- utils::read.table(
-      paste0(
-        exp_url_path,
-        ".marker_genes_",
-        sel.K,
-        ".tsv"
-      ),
+      text = marker_extract,
       header = TRUE,
       sep = "\t",
       stringsAsFactors = FALSE
@@ -1941,8 +1986,11 @@ dotPlotSCAtlasExperiment <- function(
     sep = "/"
   )
   
+  cluster_extract <- .download_text_with_retry(paste0(exp_url_path, ".clusters.tsv"))
+  
+  # Read the cluster table and check that it contains K and sel.K.
   clusters_exp <- utils::read.table(
-    paste0(exp_url_path, ".clusters.tsv"),
+    text = cluster_extract,
     header = TRUE,
     sep = "\t",
     check.names = FALSE,
