@@ -1263,7 +1263,7 @@ volcanoDifferentialAtlasExperiment <- function(df,
       )
     )
   } else {
-    message( "Query successful." )
+    message( "Query response retrieved successfully." )
   }
   
   # Parse the JSON document.
