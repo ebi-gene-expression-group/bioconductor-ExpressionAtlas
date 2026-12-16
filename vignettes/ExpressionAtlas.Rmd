@@ -308,9 +308,9 @@ Next, plot the 20 most variable genes across tissues, labelled by gene name.
 ```{r plot-cpm-heatmap, eval=TRUE, fig.width=7, fig.height=8}
 mtab1733_cpm <- getNormalisedAtlasExpression( "E-MTAB-1733", "cpm" ) 
 
-mtab1733_heatmap_cpm <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = c("FGR", "CFH", "STPG1"), top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'id' )
+mtab1733_heatmap_cpm <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = c("FGR", "CFH", "STPG1"), top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
 
-mtab1733_heatmap_cpm_topn <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = NULL, top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'name' )
+mtab1733_heatmap_cpm_topn <- heatmapAtlasExperiment(df = mtab1733_cpm, save_pdf = FALSE, show_plot = TRUE,  palette = "viridis", markers = FALSE, gene_list = NULL, top_n = 20, scaled = FALSE, show_heatmap_title = TRUE, geneLabel = 'id' )
 ```
 
 ## Downloading a single Expression Atlas differential experiment analytics data

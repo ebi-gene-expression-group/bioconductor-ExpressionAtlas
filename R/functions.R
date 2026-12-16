@@ -762,12 +762,20 @@ heatmapAtlasExperiment <- function(df,
   # Title done according to parameters chosen for heatmap. 
   title <- paste("Gene Expression for top ", top_n, " Genes", sep = "")
   
+  # Gene names for the title. 
+  genes_title_names <- unique(topNgeneNames)
+  
   if(markers && length(gene_list) > 0) {
-    title <- paste("Top ranked genes with gene list")
+    title <- paste("Top ranked genes with genes of interest")
   } else if (markers && length(gene_list) == 0) {
     title <- ("Top ranked genes ")
   } else if (!is.na(markers) && length(gene_list) > 0) {
-    title <- ("Gene list ")
+    title <- if (length(gene_list) <= 3) {
+      paste("Expression of", paste(genes_title_names, collapse = ", "))
+    } else {
+      paste("Expression of", length(genes_title_names), "genes of interest")
+    }
+   
   }
   
   # If scaled = TRUE, z-score displayed on heatmap bar. 
